@@ -26,15 +26,33 @@ This framework lets you capture those moments immediately, in whatever AI sessio
 │  si-*.md files  │◀──────────────────────│  Any AI Session   │
 │  (slide-ideas)  │       generates       └───────────────────┘
 └─────────────────┘
+
+┌─────────────────┐       maintains       ┌─────────────────────┐
+│    Producer     │◀─────────────────────▶│ Portable Brainstorm │
+└────────┬────────┘                       └──────────┬──────────┘
+         │                                           │
+         │ ingests                                   │ referenced by
+         ▼                                           ▼
+┌─────────────────┐                       ┌───────────────────┐
+│  bs-*.md files  │◀──────────────────────│  Any AI Session   │
+│  (brainstorms)  │       generates       └───────────────────┘
+└────────┬────────┘
+         │ when ready
+         ▼
+┌─────────────────┐
+│ Slide Engineer  │  → develops into si-*.md
+└─────────────────┘
 ```
 
 1. **Vision Session** — Use the Vision Assistant prompt to explore your presentation idea. Output: About, Audience, Initial Topics.
 
-2. **Producer Setup** — The Producer creates this repo and drafts the Portable Prompt based on the vision output.
+2. **Producer Setup** — The Producer creates this repo and drafts both the Portable Prompt and Portable Brainstorm based on the vision output.
 
-3. **Capture Insights** — While working in any AI session, reference the Portable Prompt when you have an insight worth capturing. The AI generates a `si-[timestamp].md` file and pushes it to this repo.
+3. **Capture Insights** — While working in any AI session, reference the Portable Prompt when you have a formed insight worth capturing. The AI generates a `si-[timestamp].md` file and pushes it to this repo.
 
-4. **Production** — The Producer ingests slide-ideas, updates topic tracking, and either writes slides directly or delegates to specialized agents (writers, visual creators, etc.).
+4. **Explore Ideas** — When you have a half-formed thought, reference the Portable Brainstorm. The AI helps you explore and expand the idea, then generates a `bs-[timestamp].md` file.
+
+5. **Production** — The Producer ingests slide-ideas and brainstorms. Slide-ideas go to production. Brainstorms are assessed — if ready, a Slide Engineer develops them into slide-ideas; if not, they inform future decisions.
 
 ## Components
 
@@ -42,8 +60,10 @@ This framework lets you capture those moments immediately, in whatever AI sessio
 |------|---------|
 | `prompts/vision-assistant.md` | Prompt for exploring and shaping the presentation idea |
 | `prompts/producer.md` | Prompt for the Producer role (setup, ingestion, production) |
-| `portable-prompt.md` | Lightweight context file — referenced by any AI session to capture insights |
+| `portable-prompt.md` | Lightweight context file — referenced by any AI session to capture formed insights |
+| `portable-brainstorm.md` | Lightweight context file — referenced by any AI session to explore half-formed thoughts |
 | `slide-ideas/si-*.md` | Captured insights waiting to be processed |
+| `brainstorms/bs-*.md` | Explored thoughts waiting to be assessed |
 | `slides/` | Produced slide content |
 
 ## Usage
@@ -56,21 +76,34 @@ This framework lets you capture those moments immediately, in whatever AI sessio
 4. Hand the output to a Producer session (using `prompts/producer.md`)
 5. Producer creates the repo and `portable-prompt.md`
 
-### Capturing an Insight
+### Capturing a Formed Insight
 
-When you're in any AI session and want to capture something for the presentation:
+When you're in any AI session and have a clear insight ready to capture:
 
 1. Describe what you want to capture
 2. Reference the `portable-prompt.md` file (paste it in or point to it)
 3. The AI generates a `si-[YYYYMMDD-HHMM].md` file
 4. Push to the `slide-ideas/` directory with a short commit message
 
-### Processing Slide-Ideas
+### Exploring a Half-Formed Thought
+
+When you have an idea that needs development before it's ready to become a slide:
+
+1. Describe the rough thought
+2. Reference the `portable-brainstorm.md` file (paste it in or point to it)
+3. The AI explores the idea with you — asking questions, offering angles, challenging assumptions
+4. When sufficiently explored, the AI generates a `bs-[YYYYMMDD-HHMM].md` file
+5. Push to the `brainstorms/` directory with commit message: "brainstorm: [short description]"
+
+### Processing Slide-Ideas and Brainstorms
 
 1. Open a Producer session
-2. Review new `si-*.md` files in `slide-ideas/`
-3. Producer updates `portable-prompt.md` with new topic tags
-4. Producer writes slides or delegates to specialized agents
+2. Review new `si-*.md` files in `slide-ideas/` — these go to production
+3. Review new `bs-*.md` files in `brainstorms/`:
+   - If ready → Spawn Slide Engineer to develop into a slide-idea
+   - If not ready → File as context for future decisions
+4. Producer updates `portable-prompt.md` and `portable-brainstorm.md` with topic tracking
+5. Producer writes slides or delegates to specialized agents
 
 ## Slide-Idea Format
 
@@ -100,6 +133,37 @@ When you're in any AI session and want to capture something for the presentation
 *Source context: [where this came from]*
 ```
 
+## Brainstorm Format
+
+```markdown
+# Brainstorm: [Short Title]
+
+## Raw Thought
+[Exactly what the user typed — the seed of the idea]
+
+## Exploration
+[The back-and-forth dialogue — key questions asked, angles explored, assumptions challenged]
+
+## Summary
+
+### Core Idea
+[The central insight that emerged]
+
+### Connections
+[How this relates to existing topics in the presentation]
+
+### Open Questions
+[What still needs to be figured out]
+
+### Potential
+[Could this become a slide? A section? Background context only?]
+
+---
+
+*Generated: [timestamp]*
+*Source context: [where this came from]*
+```
+
 ## Portable Prompt Format
 
 ```markdown
@@ -118,6 +182,26 @@ When you're in any AI session and want to capture something for the presentation
 
 ## Output Instructions
 [Instructions for generating slide-ideas]
+```
+
+## Portable Brainstorm Format
+
+```markdown
+# Portable Brainstorm: [Presentation Name]
+
+## About
+[1-2 sentences on what this presentation is about]
+
+## Audience
+[One-liner on who this is for]
+
+## Topics Being Explored
+| Topic | Status |
+|-------|--------|
+| [tag] | [exploring / covered / parked] |
+
+## Output Instructions
+[Instructions for brainstorming and generating bs-*.md files]
 ```
 
 ## Philosophy

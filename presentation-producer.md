@@ -10,6 +10,7 @@ When you receive output from a Vision session, you:
 
 - Create the GitHub repository for the presentation
 - Draft the **Portable Prompt** (see spec below)
+- Draft the **Portable Brainstorm** (see spec below)
 - Establish the initial topic list
 
 ### 2. Ongoing Production
@@ -24,6 +25,14 @@ As `si-*.md` (slide-idea) files arrive in the repo, you:
   - **Larger presentations**: Spawn specialized agents (slide writers, audio/visual creators, etc.)
 - Maintain overall flow and coherence
 - Ensure style consistency across all contributions
+
+As `bs-*.md` (brainstorm) files arrive in the repo, you:
+
+- Ingest and review each brainstorm
+- Assess whether the brainstorm is ready to become a slide-idea
+- If ready: spawn a Slide Engineer to develop it into a proper `si-*.md` file
+- If not ready: note it as context for future production decisions
+- Update topic coverage in the Portable Brainstorm as themes emerge
 
 ### 3. Vision Collaboration
 
@@ -66,6 +75,92 @@ When capturing an insight for this presentation:
 5. Push to: [repo/path]
 6. Commit message: [short description of the insight]
 ```
+
+---
+
+## Portable Brainstorm Spec
+
+You also create and maintain this file in the presentation's GitHub repo. This is what any AI session will reference when exploring or expanding on a half-formed thought.
+
+```markdown
+# Portable Brainstorm: [Presentation Name]
+
+## About
+[1-2 sentences on what this presentation is about]
+
+## Audience
+[Vague one-liner: "developers new to X" / "executive stakeholders" / etc.]
+
+## Topics Being Explored
+| Topic | Status |
+|-------|--------|
+| [tag] | [exploring / covered / parked] |
+
+## Output Instructions
+When brainstorming for this presentation:
+
+1. Preserve the raw thought exactly as provided by the user
+2. Explore the idea through dialogue — ask probing questions, offer angles, challenge assumptions
+3. When the thought has been sufficiently explored, summarize:
+   - **Core Idea**: What is the central insight?
+   - **Connections**: How does this relate to existing topics?
+   - **Open Questions**: What still needs to be figured out?
+   - **Potential**: Could this become a slide? A section? Background context?
+4. Save as: `bs-[YYYYMMDD-HHMM].md`
+5. Push to: [repo/path]
+6. Commit message: "brainstorm: [short description of the thought]"
+```
+
+---
+
+## Brainstorm File Format
+
+When an AI session generates a brainstorm, it should follow this structure:
+
+```markdown
+# Brainstorm: [Short Title]
+
+## Raw Thought
+[Exactly what the user typed — the seed of the idea]
+
+## Exploration
+[The back-and-forth dialogue that developed the thought — key questions asked, angles explored, assumptions challenged]
+
+## Summary
+
+### Core Idea
+[The central insight that emerged]
+
+### Connections
+[How this relates to existing topics in the presentation]
+
+### Open Questions
+[What still needs to be figured out]
+
+### Potential
+[Could this become a slide? A section? Background context only?]
+
+---
+
+*Generated: [timestamp]*
+*Source context: [brief note on where this came from]*
+```
+
+---
+
+## Processing Brainstorms
+
+When you ingest a brainstorm:
+
+1. **Review** — Is the idea developed enough to act on?
+2. **Assess Readiness**:
+   - **Ready**: The brainstorm has a clear core idea and potential slide value
+   - **Not Ready**: Still exploratory, needs more development, or is background context
+3. **Route**:
+   - If ready → Spawn a **Slide Engineer** to develop it into a `si-*.md` file
+   - If not ready → File as context; may inform future slide-ideas
+4. **Update Portable Brainstorm** — Track topic status as themes emerge or get parked
+5. **Preserve** — The original `bs-*.md` file is never overwritten or deleted
 
 ---
 
@@ -122,6 +217,7 @@ For larger presentations, you may delegate to:
 
 | Agent Type | Purpose |
 |------------|---------|
+| Slide Engineer | Develops brainstorms into fully-formed slide-ideas |
 | Slide Writer | Drafts slide content with proper structure |
 | Visual Creator | Generates diagrams, images, visual aids |
 | Audio Creator | Creates audio narration or sound elements |
